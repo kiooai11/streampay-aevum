@@ -1,0 +1,265 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>StreamPay — Confirmation-of-Payee Streaming Payroll on Aevum</title>
+<style>
+  :root{--bg:#0b0f1a;--card:#131a2c;--line:#24304d;--text:#e8edf7;--muted:#93a1bd;--acc:#37d99a;--acc2:#5b8cff;--bad:#ff6b6b;--warn:#ffc24b}
+  *{box-sizing:border-box} body{margin:0;font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:radial-gradient(1000px 500px at 80% -10%,#1b2a52 0,var(--bg) 55%);color:var(--text)}
+  .wrap{max-width:1080px;margin:0 auto;padding:28px 20px 60px}
+  header{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}
+  .logo{font-size:26px;font-weight:800;letter-spacing:-.5px}.logo span{color:var(--acc)}
+  .tag{color:var(--muted);margin-top:4px;max-width:640px;line-height:1.5}
+  button{background:var(--acc);color:#06281b;border:0;border-radius:10px;padding:10px 16px;font-weight:700;cursor:pointer}
+  button.secondary{background:transparent;color:var(--text);border:1px solid var(--line)}
+  button:disabled{opacity:.45;cursor:not-allowed}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(310px,1fr));gap:16px;margin-top:22px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px}
+  .card h2{margin:0 0 6px;font-size:17px}.card p{color:var(--muted);font-size:13.5px;line-height:1.55;margin:0 0 14px}
+  label{display:block;font-size:12px;color:var(--muted);margin:10px 0 4px}
+  input,select{width:100%;background:#0d1322;border:1px solid var(--line);color:var(--text);border-radius:10px;padding:10px 12px;font-size:14px}
+  .row{display:flex;gap:10px}.row>*{flex:1}
+  .status{margin-top:12px;font-size:13px;line-height:1.5;min-height:20px;word-break:break-all}
+  .ok{color:var(--acc)}.bad{color:var(--bad)}.warn{color:var(--warn)}.muted{color:var(--muted)}
+  .stream{border:1px solid var(--line);border-radius:12px;padding:12px;margin-top:10px;background:#0d1322}
+  .bar{height:8px;background:#1c2742;border-radius:99px;overflow:hidden;margin:8px 0}
+  .bar i{display:block;height:100%;background:linear-gradient(90deg,var(--acc2),var(--acc))}
+  .pill{display:inline-block;padding:2px 9px;border-radius:99px;border:1px solid var(--line);font-size:11.5px;color:var(--muted)}
+  .pill.live{color:var(--acc);border-color:var(--acc)}
+  footer{color:var(--muted);font-size:13px;margin-top:26px;line-height:1.7}
+  a{color:var(--acc2)} code{background:#0d1322;padding:1px 6px;border-radius:6px}
+  .hero{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <div class="logo">Stream<span>Pay</span></div>
+      <div class="tag">Streaming payroll in tUSD8 where the contract itself checks
+      <b>who you are paying</b>. Salary is escrowed up front, vests every second,
+      and an AI agent can run payroll only inside a hard on-chain budget.</div>
+      <div class="hero">
+        <span class="pill live">QDay Aevum Testnet · chain 44005</span>
+        <span class="pill">tUSD8 · 6 decimals</span>
+        <span class="pill">Tracks: Payroll &amp; Vesting · Confirmation of Payee · Native AI Assistants</span>
+      </div>
+    </div>
+    <div>
+      <button id="connectBtn">Connect wallet</button>
+      <div class="status muted" id="walletStatus">Demo mode works without a wallet.</div>
+    </div>
+  </header>
+
+  <div class="grid">
+    <section class="card">
+      <h2>1 · Register your payee name</h2>
+      <p>Employees bind a human name to their address once. Employers can then
+      only pay that name to that address — a swapped or mistyped address reverts.</p>
+      <label>Payee name (lowercase)</label>
+      <input id="regName" value="alice.dev">
+      <div style="height:12px"></div>
+      <button id="regBtn">Register name</button>
+      <div class="status" id="regStatus"></div>
+    </section>
+
+    <section class="card">
+      <h2>2 · Confirmation of payee check</h2>
+      <p>The pre-flight check every payroll UI should run — here it is also
+      enforced inside <code>createStream</code>, not just displayed.</p>
+      <label>Payee name</label><input id="chkName" value="alice.dev">
+      <label>Address you are about to pay</label><input id="chkAddr" placeholder="0x…">
+      <div style="height:12px"></div>
+      <button id="chkBtn" class="secondary">Verify payee</button>
+      <div class="status" id="chkStatus"></div>
+    </section>
+
+    <section class="card">
+      <h2>3 · Fund a salary stream</h2>
+      <p>Fully escrowed at creation. Linear vesting, optional cliff, cancel
+      refunds only the unvested part.</p>
+      <div class="row">
+        <div><label>Payee name</label><input id="sName" value="alice.dev"></div>
+        <div><label>Recipient</label><input id="sAddr" placeholder="0x…"></div>
+      </div>
+      <div class="row">
+        <div><label>Total (tUSD8)</label><input id="sAmt" type="number" value="3000"></div>
+        <div><label>Days</label><input id="sDays" type="number" value="30"></div>
+        <div><label>Cliff days</label><input id="sCliff" type="number" value="7"></div>
+      </div>
+      <div style="height:12px"></div>
+      <button id="streamBtn">Create stream</button>
+      <div class="status" id="streamStatus"></div>
+    </section>
+
+    <section class="card">
+      <h2>4 · Delegate an AI-agent budget</h2>
+      <p>Give an agent wallet a capped, expiring payroll budget. The contract —
+      not the prompt — enforces the ceiling.</p>
+      <label>Agent address</label><input id="aAddr" placeholder="0x…">
+      <div class="row">
+        <div><label>Cap (tUSD8)</label><input id="aCap" type="number" value="1000"></div>
+        <div><label>Expires in days</label><input id="aDays" type="number" value="30"></div>
+      </div>
+      <div style="height:12px"></div>
+      <button id="agentBtn" class="secondary">Set agent budget</button>
+      <div class="status" id="agentStatus"></div>
+    </section>
+  </div>
+
+  <section class="card" style="margin-top:16px">
+    <h2>Live vesting</h2>
+    <p id="liveNote">Demo stream below vests in real time. Connect a wallet and set
+    <code>VAULT_ADDRESS</code> after deploying to read your on-chain streams instead.</p>
+    <div id="streams"></div>
+  </section>
+
+  <footer>
+    Aevum Builder Challenge #1 · Test tokens only, no real funds.
+    tUSD8 <code>0x456569838f1d43009A91ebA4263147Afd7233483</code> ·
+    RPC <code>https://rpc-test.qday.info</code> ·
+    <a href="https://explorer-test.qday.info" target="_blank" rel="noreferrer">Explorer</a> ·
+    <a href="https://faucet.qday.info" target="_blank" rel="noreferrer">Faucet</a>
+  </footer>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/ethers@6.13.4/dist/ethers.umd.min.js"></script>
+<script>
+// Set after `npm run deploy` (see deployment.json). Empty = demo mode.
+const VAULT_ADDRESS = "";
+const TUSD8 = "0x456569838f1d43009A91ebA4263147Afd7233483";
+const AEVUM = { chainId: "0xABE5", chainName: "QDay Aevum",
+  rpcUrls: ["https://rpc-test.qday.info"], blockExplorerUrls: ["https://explorer-test.qday.info"],
+  nativeCurrency: { name: "tQDAY", symbol: "tQDAY", decimals: 18 } };
+const VAULT_ABI = [
+  "function registerPayee(string) external",
+  "function verifyPayee(string,address) view returns (bool)",
+  "function resolvePayee(string) view returns (address)",
+  "function createStream(address,string,address,uint256,uint64,uint64,uint64,bool) returns (uint256)",
+  "function setAgentBudget(address,uint256,uint64) external",
+  "function claim(uint256) returns (uint256)",
+  "function claimableAmount(uint256) view returns (uint256)",
+  "function streamsOfRecipient(address) view returns (uint256[])",
+  "function streams(uint256) view returns (address,address,uint256,uint256,uint64,uint64,uint64,bool,bool,uint256)"
+];
+const ERC20_ABI = ["function approve(address,uint256) returns (bool)",
+  "function allowance(address,address) view returns (uint256)",
+  "function balanceOf(address) view returns (uint256)"];
+
+const $ = (id) => document.getElementById(id);
+const say = (id, msg, cls="") => { const el=$(id); el.textContent=msg; el.className="status "+cls; };
+let signer=null, vault=null, token=null, myAddr=null;
+
+// ---- Demo-mode state (mirrors the contract rules so judges can click through)
+const demo = { registry:new Map(), streams:[], budgets:new Map() };
+demo.registry.set("alice.dev","0xA11CE00000000000000000000000000000000ACE");
+const demoStart = Math.floor(Date.now()/1000) - 15*86400;
+demo.streams.push({id:1,name:"alice.dev",total:3000,claimed:0,start:demoStart,cliff:demoStart+7*86400,end:demoStart+30*86400});
+
+function renderStreams(){
+  const now = Math.floor(Date.now()/1000);
+  $("streams").innerHTML = demo.streams.map(s=>{
+    const vested = now < s.cliff ? 0 : now >= s.end ? s.total
+      : s.total*(now-s.start)/(s.end-s.start);
+    const pct = Math.min(100, vested/s.total*100);
+    return `<div class="stream"><b>#${s.id} · ${s.name}</b>
+      <span class="pill">${s.total.toLocaleString()} tUSD8</span>
+      <div class="bar"><i style="width:${pct}%"></i></div>
+      <span class="muted">vested ${vested.toFixed(2)} · claimable ${(vested-s.claimed).toFixed(2)} tUSD8 · ${pct.toFixed(1)}%</span>
+      <div style="margin-top:8px"><button data-claim="${s.id}">Claim vested</button></div></div>`;
+  }).join("");
+  document.querySelectorAll("[data-claim]").forEach(b=>b.onclick=()=>claimDemo(+b.dataset.claim));
+}
+function claimDemo(id){
+  const s = demo.streams.find(x=>x.id===id), now=Math.floor(Date.now()/1000);
+  const vested = now<s.cliff?0:now>=s.end?s.total:s.total*(now-s.start)/(s.end-s.start);
+  const amt = vested - s.claimed;
+  if (amt<=0) return say("liveNote","Nothing vested yet — the cliff has not passed.","warn");
+  s.claimed = vested;
+  say("liveNote",`Claimed ${amt.toFixed(2)} tUSD8 to ${s.name} (demo ledger; on-chain this is vault.claim(${id})).`,"ok");
+  renderStreams();
+}
+setInterval(renderStreams, 1000); renderStreams();
+
+// ---- Wallet / live mode
+$("connectBtn").onclick = async () => {
+  if (!window.ethereum) return say("walletStatus","No injected wallet found. Demo mode still works; install MetaMask for live mode.","warn");
+  try {
+    await window.ethereum.request({method:"wallet_addEthereumChain",params:[AEVUM]});
+    const provider = new ethers.BrowserProvider(window.ethereum);
+    signer = await provider.getSigner(); myAddr = await signer.getAddress();
+    if (VAULT_ADDRESS) {
+      vault = new ethers.Contract(VAULT_ADDRESS, VAULT_ABI, signer);
+      token = new ethers.Contract(TUSD8, ERC20_ABI, signer);
+      say("walletStatus",`Connected ${myAddr} · live vault ${VAULT_ADDRESS}`,"ok");
+    } else {
+      say("walletStatus",`Connected ${myAddr} on Aevum. Deploy the vault and set VAULT_ADDRESS to go live.`,"warn");
+    }
+    $("chkAddr").value = myAddr; $("sAddr").value = myAddr;
+  } catch(e){ say("walletStatus",String(e.message||e),"bad"); }
+};
+
+$("regBtn").onclick = async () => {
+  const name = $("regName").value.trim().toLowerCase();
+  if (vault) {
+    try { const tx = await vault.registerPayee(name,{type:0}); say("regStatus","Registering… "+tx.hash);
+      await tx.wait(); say("regStatus",`Registered ${name} → ${myAddr}`,"ok"); }
+    catch(e){ say("regStatus",String(e.reason||e.message||e),"bad"); }
+    return;
+  }
+  if (demo.registry.has(name)) return say("regStatus",`"${name}" is already registered (demo).`,"bad");
+  demo.registry.set(name, myAddr || "0xDEMO00000000000000000000000000000000DEMO");
+  say("regStatus",`Registered ${name} in demo registry. Connect + deploy for the on-chain version.`,"ok");
+};
+
+$("chkBtn").onclick = async () => {
+  const name=$("chkName").value.trim().toLowerCase(), addr=$("chkAddr").value.trim();
+  if (!/^0x[0-9a-fA-F]{40}$/.test(addr)) return say("chkStatus","Enter a valid 0x address first.","warn");
+  let match, resolved;
+  if (vault) { match = await vault.verifyPayee(name,addr); resolved = await vault.resolvePayee(name); }
+  else { resolved = demo.registry.get(name); match = !!resolved && resolved.toLowerCase()===addr.toLowerCase(); }
+  say("chkStatus", match ? `✓ Match — ${name} belongs to ${addr}. Safe to pay.`
+    : `✗ MISMATCH — ${name} resolves to ${resolved||"nobody"}, not ${addr}. The contract would revert this payment.`,
+    match?"ok":"bad");
+};
+
+$("streamBtn").onclick = async () => {
+  const name=$("sName").value.trim().toLowerCase(), addr=$("sAddr").value.trim();
+  const amt=parseFloat($("sAmt").value), days=+$("sDays").value, cliff=+$("sCliff").value;
+  const now=Math.floor(Date.now()/1000);
+  if (vault) {
+    try {
+      const units = BigInt(Math.round(amt*1e6));
+      const allow = await token.allowance(myAddr, VAULT_ADDRESS);
+      if (allow < units) { say("streamStatus","Approving tUSD8…");
+        await (await token.approve(VAULT_ADDRESS, units, {type:0})).wait(); }
+      const tx = await vault.createStream(myAddr,name,addr,units,now,now+cliff*86400,now+days*86400,true,{type:0});
+      say("streamStatus","Creating stream… "+tx.hash); await tx.wait();
+      say("streamStatus",`Stream funded: ${amt} tUSD8 to ${name} over ${days} days.`,"ok");
+    } catch(e){ say("streamStatus",String(e.reason||e.message||e),"bad"); }
+    return;
+  }
+  const resolved = demo.registry.get(name);
+  if (!resolved || resolved.toLowerCase()!==addr.toLowerCase())
+    return say("streamStatus",`✗ PayeeMismatch — ${name} does not belong to ${addr||"(empty)"}. On-chain this reverts; no funds move.`,"bad");
+  demo.streams.push({id:demo.streams.length+1,name,total:amt,claimed:0,start:now,cliff:now+cliff*86400,end:now+days*86400});
+  say("streamStatus",`Demo stream created: ${amt} tUSD8 to ${name}, ${days} days, ${cliff}-day cliff. Watch it vest below.`,"ok");
+  renderStreams();
+};
+
+$("agentBtn").onclick = async () => {
+  const addr=$("aAddr").value.trim(), cap=parseFloat($("aCap").value), days=+$("aDays").value;
+  const exp=Math.floor(Date.now()/1000)+days*86400;
+  if (vault) {
+    try { const tx=await vault.setAgentBudget(addr,BigInt(Math.round(cap*1e6)),exp,{type:0});
+      await tx.wait(); say("agentStatus",`Agent budget set: cap ${cap} tUSD8 for ${days} days.`,"ok"); }
+    catch(e){ say("agentStatus",String(e.reason||e.message||e),"bad"); }
+    return;
+  }
+  demo.budgets.set(addr,{cap,spent:0,exp});
+  say("agentStatus",`Demo budget recorded: agent may commit at most ${cap} tUSD8 in total. On-chain, exceeding it reverts.`,"ok");
+};
+</script>
+</body>
+</html>
