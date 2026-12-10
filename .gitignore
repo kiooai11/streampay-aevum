@@ -1,0 +1,9 @@
+node_modules/
+.env
+.env.*
+*.key
+private-key*
+deployment.json
+
+.testnet-key
+deployment.json

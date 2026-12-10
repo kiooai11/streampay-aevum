@@ -1,0 +1,24 @@
+{
+  "name": "streampay-aevum",
+  "version": "1.0.0",
+  "description": "Confirmation-of-payee streaming payroll in tUSD8 on QDay Aevum Testnet",
+  "main": "index.js",
+  "scripts": {
+    "compile": "node scripts/compile.mjs",
+    "pretest": "node scripts/compile.mjs",
+    "test": "node test/vault.test.mjs",
+    "demo": "node scripts/demo.mjs",
+    "deploy": "node scripts/deploy.mjs"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "MIT",
+  "dependencies": {
+    "ethers": "^6.17.0",
+    "solc": "^0.8.26"
+  },
+  "devDependencies": {
+    "ganache": "^7.9.2"
+  },
+  "type": "module"
+}
