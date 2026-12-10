@@ -20,6 +20,12 @@ pass (CoP gate, cliff, mid-stream claim, cancel/refund, agent cap/revoke,
 batch payroll, guardian pause, escrow invariant). `npm run demo` narrates
 the full flow.
 
-After deploying with a faucet-funded wallet, record here: vault address,
-deploy tx hash, and one createStream + claim tx hash with explorer links
-(https://explorer-test.qday.info) — judges check on-chain activity.
+## Deployment (2026-12-10)
+
+| Item | Value |
+|---|---|
+| StreamPayVault | `0xC5c140706c35313E83aDe4077C477bbbf1951E65` |
+| Deploy tx | `0x526d7687b3d608b4f230d5261f55190a6a8f4ee9caaae56a4cc2b9bfc0e04514` |
+| Deployer | `0xabA515e7c3494842d60F970ee0962b191D40dc19` |
+| Explorer | https://explorer-test.qday.info/address/0xC5c140706c35313E83aDe4077C477bbbf1951E65 |
+| Verified | `eth_getCode` returns live runtime bytecode on chain 44005 |
